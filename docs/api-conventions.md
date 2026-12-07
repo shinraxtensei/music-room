@@ -57,7 +57,7 @@ Prisma schema in `backend/prisma/schema.prisma`, migrations in `backend/prisma/m
 - Fields are camelCase, mapped to snake_case columns with `@map`.
 - Primary keys: `@id @default(dbgenerated("uuidv7()")) @db.Uuid`.
 - Timestamps: `@db.Timestamptz(3)`; `createdAt` defaults to `now()`.
-- Schema changes only through migrations (`npm run db:migrate:dev` in the dev container). Never `db push`.
+- Schema changes only through migrations (`make migration name=<name>`). Never `db push`.
 - The seed is idempotent: upsert, or check before creating.
 
 ```prisma
