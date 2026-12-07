@@ -51,6 +51,14 @@ In dev, pass the same `-f` flags to `down`.
 Ports come from `API_PORT` and `MAILPIT_UI_PORT` in `.env`.
 Postgres and Redis publish no port and sit on an internal Docker network: only the API can reach them.
 
+API docs: http://localhost:3000/api/docs (JSON at `/api/docs-json`). Health: `/api/v1/health`.
+
+Tests: unit tests run on the host with `npm test` in `backend/`. The e2e tests need Redis, so they run in the dev container:
+
+```sh
+docker compose -f compose.yaml -f compose.dev.yaml run --rm --build api npm run test:e2e
+```
+
 ## Conventions
 
 - **Commits** follow [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`, `ci:`. The scope is the domain (`platform`, `identity`, `track-vote`, `playlist`, `delegation`), e.g. `feat(playlist): reorder tracks`.
@@ -61,5 +69,6 @@ Postgres and Redis publish no port and sit on an internal Docker network: only t
 ## Docs
 
 - Subject and correction sheet: on the 42 intranet
+- [`docs/api-conventions.md`](docs/api-conventions.md): URLs, errors, pagination, IDs, headers
 - [`docs/adr/`](docs/adr/): architecture decision records
 - `docs/prd.md`: product requirements (added in MUS-10)
