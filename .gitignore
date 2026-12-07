@@ -1,14 +1,9 @@
-# ---------------------------------------------------------------------------
-# Secrets: env files hold credentials and must never be committed.
-# Only the dummy template is tracked.
-# ---------------------------------------------------------------------------
+# Env files
 .env
 .env.*
 !.env.example
 
-# ---------------------------------------------------------------------------
 # Node / NestJS
-# ---------------------------------------------------------------------------
 node_modules/
 dist/
 coverage/
@@ -19,9 +14,7 @@ pnpm-debug.log*
 .eslintcache
 *.tsbuildinfo
 
-# ---------------------------------------------------------------------------
 # Flutter / Dart
-# ---------------------------------------------------------------------------
 .dart_tool/
 build/
 .flutter-plugins
@@ -35,27 +28,42 @@ local.properties
 *.jks
 key.properties
 
-# iOS (patterns with a "/" in them need "**/" to match below the root)
+# iOS
 Pods/
 .symlinks/
 xcuserdata/
 **/Flutter/Generated.xcconfig
 **/Flutter/flutter_export_environment.sh
 
-# ---------------------------------------------------------------------------
 # IDE / OS
-# ---------------------------------------------------------------------------
 .idea/
 *.iml
-# Ignore .vscode contents but keep the shared settings.
-# (Must be ".vscode/*", not ".vscode/": git can't re-include files inside an ignored dir.)
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
 .DS_Store
 Thumbs.db
 
-# ---------------------------------------------------------------------------
-# Load tests: raw output, regenerated on every run
-# ---------------------------------------------------------------------------
+# Load-test output
 load-tests/results/
+
+# Docs
+docs/subject/
+
+# Local tooling, never committed
+.claude/
+.agents/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+.cursor/
+.cursorrules
+.windsurf/
+.windsurfrules
+.gemini/
+.codex/
+.continue/
+.clinerules
+.aider*
+**/.github/copilot-instructions.md
+llms.txt

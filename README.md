@@ -13,7 +13,6 @@ music-room/
 ├── web/          Optional responsive web client (bonus only)
 ├── load-tests/   Load-test scripts and results for the ramp-up requirement
 └── docs/
-    ├── subject/  Project subject and correction sheet
     └── adr/      Architecture decision records
 ```
 
@@ -27,6 +26,31 @@ For now: copy `.env.example` to `.env`.
 cp .env.example .env
 ```
 
+## Running with Docker
+
+Defense setup (production image):
+
+```sh
+docker compose up -d --build
+```
+
+Dev setup (source mounted, hot reload):
+
+```sh
+docker compose -f compose.yaml -f compose.dev.yaml up --build
+```
+
+Stop with `docker compose down` (keeps the database volume) or `docker compose down -v` (wipes it).
+In dev, pass the same `-f` flags to `down`.
+
+| What       | URL                     |
+| ---------- | ----------------------- |
+| API        | http://localhost:3000   |
+| Mailpit UI | http://localhost:8025   |
+
+Ports come from `API_PORT` and `MAILPIT_UI_PORT` in `.env`.
+Postgres and Redis publish no port and sit on an internal Docker network: only the API can reach them.
+
 ## Conventions
 
 - **Commits** follow [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`, `ci:`. The scope is the domain (`platform`, `identity`, `track-vote`, `playlist`, `delegation`), e.g. `feat(playlist): reorder tracks`.
@@ -36,6 +60,6 @@ cp .env.example .env
 
 ## Docs
 
-- [`docs/subject/`](docs/subject/): project subject and correction sheet
+- Subject and correction sheet: on the 42 intranet
 - [`docs/adr/`](docs/adr/): architecture decision records
 - `docs/prd.md`: product requirements (added in MUS-10)

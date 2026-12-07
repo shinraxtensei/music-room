@@ -1,0 +1,75 @@
+name: music-room
+
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+    volumes:
+      # Postgres 18+ stores data in a versioned subfolder, so mount the parent
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      # $$ defers expansion to the container
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [data]
+    restart: unless-stopped
+
+  redis:
+    image: redis:8.12.1-alpine
+    # Only holds rebuildable state, so no persistence
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [data]
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    ports:
+      # UI stays published at the defense to open verification emails
+      - "${MAILPIT_UI_PORT:?set MAILPIT_UI_PORT in .env}:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [data, edge]
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ./backend
+      target: prod
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      # Percent-encode the password if it contains URL-special characters
+      DATABASE_URL: postgresql://${POSTGRES_USER:?set POSTGRES_USER in .env}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:?set POSTGRES_DB in .env}?schema=public
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "${API_PORT:?set API_PORT in .env}:${API_PORT}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # TODO(MUS-4): healthcheck on /api/v1/health
+    networks: [data, edge]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+
+networks:
+  # No route in or out: only containers on this network reach the stores
+  data:
+    internal: true
+  edge: {}

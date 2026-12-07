@@ -1,11 +1,8 @@
-# Normalise every text file to LF in the repo and in checkouts,
-# so Linux and macOS (and any Windows clone) see identical files.
+# LF everywhere
 * text=auto eol=lf
-
-# Shell scripts must stay LF or they break inside Linux containers.
 *.sh text eol=lf
 
-# Binary: never diff, never touch line endings.
+# Binary
 *.png   binary
 *.jpg   binary
 *.jpeg  binary
