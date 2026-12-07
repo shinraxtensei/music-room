@@ -7,9 +7,28 @@ import {
   Logger,
 } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 import type { Request } from 'express';
 import { ErrorCode, errorCodeForStatus } from './error-codes.js';
 import { AppException, type ErrorResponse } from './error-response.js';
+
+type Described = Pick<
+  ErrorResponse,
+  'statusCode' | 'code' | 'message' | 'details'
+>;
+
+const prismaErrors: Partial<Record<string, Described>> = {
+  P2002: {
+    statusCode: HttpStatus.CONFLICT,
+    code: ErrorCode.CONFLICT,
+    message: 'Resource already exists',
+  },
+  P2025: {
+    statusCode: HttpStatus.NOT_FOUND,
+    code: ErrorCode.NOT_FOUND,
+    message: 'Resource not found',
+  },
+};
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
@@ -32,10 +51,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     httpAdapter.reply(ctx.getResponse(), body, body.statusCode);
   }
 
-  private describe(
-    exception: unknown,
-    requestId: string,
-  ): Pick<ErrorResponse, 'statusCode' | 'code' | 'message' | 'details'> {
+  private describe(exception: unknown, requestId: string): Described {
     if (exception instanceof AppException) {
       return {
         statusCode: exception.getStatus(),
@@ -54,6 +70,20 @@ export class AllExceptionsFilter implements ExceptionFilter {
       };
     }
 
+    // Prisma messages name tables and constraints, so they stay in the logs
+    if (exception instanceof PrismaClientKnownRequestError) {
+      const known = prismaErrors[exception.code];
+      if (known) return known;
+      this.logger.warn(
+        `[${requestId}] ${exception.code}: ${exception.message}`,
+      );
+      return {
+        statusCode: HttpStatus.BAD_REQUEST,
+        code: ErrorCode.BAD_REQUEST,
+        message: 'Invalid request',
+      };
+    }
+
     this.logger.error(
       `[${requestId}] ${exception instanceof Error ? exception.stack : String(exception)}`,
     );
@@ -67,7 +97,11 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
 function messageOf(exception: HttpException): string {
   const response = exception.getResponse();
-  if (typeof response === 'object' && response !== null && 'message' in response) {
+  if (
+    typeof response === 'object' &&
+    response !== null &&
+    'message' in response
+  ) {
     const { message } = response;
     if (typeof message === 'string') return message;
     if (Array.isArray(message)) return message.join('; ');

@@ -9,7 +9,9 @@ describe('platform (e2e)', () => {
   let app: INestApplication<App>;
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    const moduleRef = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
     app = moduleRef.createNestApplication();
     setupApp(app);
     await app.init();
@@ -19,10 +21,13 @@ describe('platform (e2e)', () => {
     await app.close();
   });
 
-  it('GET /api/v1/health is up with Redis', async () => {
-    const res = await request(app.getHttpServer()).get('/api/v1/health').expect(200);
+  it('GET /api/v1/health reports the database and Redis up', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/health')
+      .expect(200);
 
     expect(res.body.status).toBe('ok');
+    expect(res.body.details.database.status).toBe('up');
     expect(res.body.details.redis.status).toBe('up');
   });
 
@@ -44,7 +49,9 @@ describe('platform (e2e)', () => {
   });
 
   it('creates a request id when the client sends none', async () => {
-    const res = await request(app.getHttpServer()).get('/api/v1/nope').expect(404);
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/nope')
+      .expect(404);
 
     expect(res.body.requestId).toMatch(/^[0-9a-f-]{36}$/);
     expect(res.headers['x-request-id']).toBe(res.body.requestId);

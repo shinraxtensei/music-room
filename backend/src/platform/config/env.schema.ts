@@ -12,6 +12,7 @@ export const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']),
   API_PORT: port,
   API_PUBLIC_URL: httpUrl,
+  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   REDIS_URL: z.url({ protocol: /^rediss?$/ }),
   CORS_ORIGINS: z
     .string()

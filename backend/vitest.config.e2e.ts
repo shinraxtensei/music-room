@@ -6,5 +6,9 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.e2e-spec.ts'],
+    globalSetup: ['./test/global-setup.ts'],
+    setupFiles: ['./test/setup-database.ts'],
+    // Files share one database
+    fileParallelism: false,
   },
 });

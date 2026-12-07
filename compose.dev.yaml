@@ -10,3 +10,8 @@ services:
       - ./backend:/app
       # Keep the container's Linux node_modules; renew with `up --build -V` after deps change
       - /app/node_modules
+
+  migrate:
+    volumes:
+      # New migrations apply without a rebuild
+      - ./backend/prisma:/app/prisma

@@ -1,0 +1,30 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model ActionLog {
+  id          String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  requestId   String   @map("request_id") @db.VarChar(128)
+  method      String   @db.VarChar(10)
+  route       String
+  statusCode  Int      @map("status_code") @db.SmallInt
+  durationMs  Int      @map("duration_ms")
+  platform    String?
+  deviceModel String?  @map("device_model")
+  appVersion  String?  @map("app_version")
+  ip          String?  @db.Inet
+  userId      String?  @map("user_id") @db.Uuid
+  deviceId    String?  @map("device_id") @db.Uuid
+
+  @@index([createdAt])
+  @@index([userId, createdAt])
+  @@map("action_logs")
+}
