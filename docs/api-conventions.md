@@ -132,9 +132,22 @@ Domain codes are `<RESOURCE>_<PROBLEM>`: `EVENT_NOT_FOUND`, `PLAYLIST_TRACK_MOVE
 |---|---|---|
 | `X-Request-Id` | both | Sent by the client, or created by the API when absent; echoed on every response and in every error. |
 | `Authorization: Bearer <token>` | request | Access token (M1). |
-| `X-Platform` | request | Reserved for MUS-6: `android`, `ios`, `web`. |
-| `X-Device-Model` | request | Reserved for MUS-6: device model string. |
-| `X-App-Version` | request | Reserved for MUS-6: app version, semver. |
+| `X-Platform` | request | Client platform: `android`, `ios` or `web`. |
+| `X-Device-Model` | request | Device model, e.g. `Pixel 8`. Up to 64 characters of letters, digits, space and `._-()+/`. |
+| `X-App-Version` | request | App version, e.g. `0.1.0+12`. Same character rules as the device model. |
+
+The mobile app sends the three client headers on every request and in the socket handshake. A missing header is logged as `unknown`, a value outside these rules as `invalid`.
+
+### Request logging
+
+Every HTTP request writes one line to stdout when the response is sent, context `Request`: JSON in production, readable text in dev.
+
+- Fields: `requestId`, `method`, `route` (matched pattern, e.g. `/api/v1/events/:eventId`, or the path when nothing matched), `statusCode`, `durationMs`, `userId` (`null` before sign-in), `platform`, `deviceModel`, `appVersion`, `ip`.
+- Level: `log` below 400, `warn` for 4xx, `error` for 5xx.
+- Never logged: query strings, bodies, `Authorization`, cookies.
+- Not logged: `/api/v1/health` and the `/api/docs` page and assets.
+- Socket gateways call `clientInfoFrom(client.handshake.headers)` and log one line per event, context `Socket`, with the same fields plus `event`.
+- `make logs-requests` follows these lines.
 
 ## Socket events
 
