@@ -1,5 +1,7 @@
 # Music Room
 
+[![CI](https://github.com/shinraxtensei/music-room/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/shinraxtensei/music-room/actions/workflows/ci.yml)
+
 Music Room is a mobile, connected and collaborative music app built for the 42 School project of the same name.
 People gathered at an event vote live on the next track, friends edit playlists together in real time, and a user can delegate music control to a friend's device.
 The back end is the single source of truth; the mobile app is a remote control for it.
@@ -77,6 +79,7 @@ docker compose down        # stop; add -v to wipe the database
 - **Commits** follow [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`, `ci:`. The scope is the domain (`platform`, `identity`, `track-vote`, `playlist`, `delegation`), e.g. `feat(playlist): reorder tracks`.
 - **Branches** are named `<type>/mus-<n>-<short-description>`, e.g. `chore/mus-1-monorepo-layout`.
 - **Every change** reaches `main` through a pull request with green CI and one review.
+- **CI** (`.github/workflows/ci.yml`) runs on every pull request; it must be green before merging. `scripts/check-repo.sh` runs the same repository checks locally.
 - **Secrets** live only in `.env`, which is git-ignored. Never commit credentials.
 
 ## Docs
