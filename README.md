@@ -18,51 +18,58 @@ music-room/
 
 ## Setup
 
-> Full setup (Docker Compose + Makefile) is completed in MUS-3.
+Prerequisites:
 
-For now: copy `.env.example` to `.env`.
+- Docker Engine 24+ or Docker Desktop 4.25+, with Compose v2.20 or newer (`docker compose version`)
+- `make` (the one shipped with macOS or any Linux distribution)
+- Flutter, for the mobile app (MUS-7)
+
+Node, npm and Prisma are not needed on the host: everything runs in containers.
 
 ```sh
-cp .env.example .env
+git clone git@github.com:shinraxtensei/music-room.git
+cd music-room
+make env      # creates .env from .env.example
+# fill in .env
+make          # builds, migrates, starts, and waits until healthy
 ```
 
-## Running with Docker
+`make` refuses to start if `.env` is missing or a key from `.env.example` is empty, and names the keys.
 
-Defense setup (production image):
+When it returns:
 
-```sh
-docker compose up -d --build
-```
+| What | URL |
+| --- | --- |
+| API | http://localhost:3000/api/v1 |
+| API docs | http://localhost:3000/api/docs (JSON at `/api/docs-json`) |
+| Health | http://localhost:3000/api/v1/health |
+| Mailpit | http://localhost:8025 |
 
-Dev setup (source mounted, hot reload):
+Ports come from `API_PORT` and `MAILPIT_UI_PORT` in `.env`. Postgres and Redis publish no port and sit on an internal Docker network: only the API can reach them.
 
-```sh
-docker compose -f compose.yaml -f compose.dev.yaml up --build
-```
+## Make targets
 
-Stop with `docker compose down` (keeps the database volume) or `docker compose down -v` (wipes it).
-In dev, pass the same `-f` flags to `down`.
+Run `make help` for the full list.
 
-| What       | URL                     |
-| ---------- | ----------------------- |
-| API        | http://localhost:3000   |
-| Mailpit UI | http://localhost:8025   |
+| Target | What it does |
+| --- | --- |
+| `make` / `make all` | Defense setup: production images, migrations and seed, waits until healthy |
+| `make dev` | Dev setup in the foreground, source mounted, hot reload |
+| `make test` | Unit then e2e tests in the dev container (e2e use a separate `_test` database) |
+| `make logs` | Follow api logs; `make logs s=postgres` for another service |
+| `make ps` | List the containers |
+| `make migration name=<name>` | Write a migration after editing `backend/prisma/schema.prisma` |
+| `make migrate` / `make seed` | Apply migrations and the seed / run the seed only |
+| `make down` / `make clean` | Stop and remove containers, keep the database |
+| `make fclean` | Also remove the database volume and the project's images |
+| `make re` | `fclean`, then `all` |
 
-Ports come from `API_PORT` and `MAILPIT_UI_PORT` in `.env`.
-Postgres and Redis publish no port and sit on an internal Docker network: only the API can reach them.
-
-API docs: http://localhost:3000/api/docs (JSON at `/api/docs-json`). Health: `/api/v1/health`.
-
-Tests: unit tests run on the host with `npm test` in `backend/`. The e2e tests need Postgres and Redis, so they run in the dev container:
-
-```sh
-docker compose -f compose.yaml -f compose.dev.yaml run --rm --build api npm run test:e2e
-```
-
-Database: the `migrate` service applies migrations and the seed before the API starts. To write a new migration after editing `backend/prisma/schema.prisma`:
+Without `make`, the same setups are:
 
 ```sh
-docker compose -f compose.yaml -f compose.dev.yaml run --rm api npm run db:migrate:dev -- --name <change>
+docker compose up -d --build --wait                              # defense
+docker compose -f compose.yaml -f compose.dev.yaml up --build    # dev
+docker compose down        # stop; add -v to wipe the database
 ```
 
 ## Conventions
