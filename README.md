@@ -53,10 +53,16 @@ Postgres and Redis publish no port and sit on an internal Docker network: only t
 
 API docs: http://localhost:3000/api/docs (JSON at `/api/docs-json`). Health: `/api/v1/health`.
 
-Tests: unit tests run on the host with `npm test` in `backend/`. The e2e tests need Redis, so they run in the dev container:
+Tests: unit tests run on the host with `npm test` in `backend/`. The e2e tests need Postgres and Redis, so they run in the dev container:
 
 ```sh
 docker compose -f compose.yaml -f compose.dev.yaml run --rm --build api npm run test:e2e
+```
+
+Database: the `migrate` service applies migrations and the seed before the API starts. To write a new migration after editing `backend/prisma/schema.prisma`:
+
+```sh
+docker compose -f compose.yaml -f compose.dev.yaml run --rm api npm run db:migrate:dev -- --name <change>
 ```
 
 ## Conventions

@@ -18,6 +18,10 @@ export class AppConfig {
     return this.config.get('API_PUBLIC_URL', { infer: true });
   }
 
+  get databaseUrl(): string {
+    return this.config.get('DATABASE_URL', { infer: true });
+  }
+
   get redisUrl(): string {
     return this.config.get('REDIS_URL', { infer: true });
   }

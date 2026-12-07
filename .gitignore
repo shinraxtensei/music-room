@@ -44,6 +44,9 @@ xcuserdata/
 .DS_Store
 Thumbs.db
 
+# Prisma client, rebuilt by prisma generate
+backend/src/generated/
+
 # Load-test output
 load-tests/results/
 

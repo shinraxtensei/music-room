@@ -49,6 +49,28 @@ Errors: 400 bad input, 401 not signed in, 403 not allowed, 404 not found (also f
 - ISO 8601 in UTC with a `Z` suffix: `2026-12-07T19:30:00.000Z`.
 - Field names end in `At`: `createdAt`, `startsAt`, `votedAt`.
 
+## Database
+
+Prisma schema in `backend/prisma/schema.prisma`, migrations in `backend/prisma/migrations/`.
+
+- Models are singular PascalCase, mapped to plural snake_case tables with `@@map`.
+- Fields are camelCase, mapped to snake_case columns with `@map`.
+- Primary keys: `@id @default(dbgenerated("uuidv7()")) @db.Uuid`.
+- Timestamps: `@db.Timestamptz(3)`; `createdAt` defaults to `now()`.
+- Schema changes only through migrations (`npm run db:migrate:dev` in the dev container). Never `db push`.
+- The seed is idempotent: upsert, or check before creating.
+
+```prisma
+model Event {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  name      String
+  @@map("events")
+}
+```
+
+e2e tests use a separate database on the same server, named after the dev one with `_test` appended. It is created and migrated before the run, and every table except `_prisma_migrations` is truncated before each test file.
+
 ## Pagination
 
 Every list endpoint is cursor-based.

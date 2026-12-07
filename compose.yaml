@@ -1,5 +1,8 @@
 name: music-room
 
+# Percent-encode the password if it contains URL-special characters
+x-database-url: &database-url postgresql://${POSTGRES_USER:?set POSTGRES_USER in .env}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:?set POSTGRES_DB in .env}?schema=public
+
 services:
   postgres:
     image: postgres:18.7-alpine
@@ -44,6 +47,19 @@ services:
     networks: [data, edge]
     restart: unless-stopped
 
+  # Applies pending migrations and the seed, then exits
+  migrate:
+    build:
+      context: ./backend
+      target: build
+    command: ["npm", "run", "db:deploy"]
+    environment:
+      DATABASE_URL: *database-url
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [data]
+
   api:
     build:
       context: ./backend
@@ -51,14 +67,13 @@ services:
     env_file: .env
     environment:
       NODE_ENV: production
-      # Percent-encode the password if it contains URL-special characters
-      DATABASE_URL: postgresql://${POSTGRES_USER:?set POSTGRES_USER in .env}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:?set POSTGRES_DB in .env}?schema=public
+      DATABASE_URL: *database-url
       REDIS_URL: redis://redis:6379
     ports:
       - "${API_PORT:?set API_PORT in .env}:${API_PORT}"
     depends_on:
-      postgres:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
     healthcheck:
