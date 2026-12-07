@@ -83,7 +83,7 @@ describe('AllExceptionsFilter', () => {
   describe('Prisma errors', () => {
     const prismaError = (code: string) =>
       new PrismaClientKnownRequestError(
-        `Unique constraint failed on the constraint: \`action_logs_pkey\` (${code})`,
+        `Unique constraint failed on the constraint: \`playlists_pkey\` (${code})`,
         { code, clientVersion: '7.10.1' },
       );
 
@@ -102,7 +102,7 @@ describe('AllExceptionsFilter', () => {
 
         expect(status).toBe(statusCode);
         expect(body.code).toBe(errorCode);
-        expect(JSON.stringify(body)).not.toMatch(/action_logs|constraint|P20/);
+        expect(JSON.stringify(body)).not.toMatch(/playlists|constraint|P20/);
         warn.mockRestore();
       },
     );

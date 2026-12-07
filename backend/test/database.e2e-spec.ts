@@ -2,6 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { AppModule } from '../src/app.module.js';
 import { PrismaService } from '../src/platform/database/prisma.service.js';
+import { resetDatabase } from './test-database.js';
 
 describe('database (e2e)', () => {
   let app: INestApplication;
@@ -20,40 +21,29 @@ describe('database (e2e)', () => {
     await app.close();
   });
 
-  it('uses the test database', async () => {
-    const [row] = await prisma.$queryRaw<
+  it('runs on a test database separate from the dev one', async () => {
+    const [{ name }] = await prisma.$queryRaw<
       [{ name: string }]
     >`SELECT current_database() AS name`;
+    const devName = name.replace(/_test$/, '');
 
-    expect(row.name).toMatch(/_test$/);
+    expect(name).toMatch(/_test$/);
+    expect(devName).not.toBe(name);
+    const databases = await prisma.$queryRaw<{ datname: string }[]>`
+      SELECT datname FROM pg_database WHERE datname IN (${name}, ${devName})`;
+    expect(databases.map((d) => d.datname).sort()).toEqual(
+      [devName, name].sort(),
+    );
   });
 
-  it('writes and reads an action log in a freshly reset table', async () => {
-    expect(await prisma.actionLog.count()).toBe(0);
+  it('is migrated: the migration history table exists', async () => {
+    const [{ exists }] = await prisma.$queryRaw<[{ exists: boolean }]>`
+      SELECT to_regclass('public._prisma_migrations') IS NOT NULL AS exists`;
 
-    const created = await prisma.actionLog.create({
-      data: {
-        requestId: 'e2e-db-1',
-        method: 'GET',
-        route: '/api/v1/health',
-        statusCode: 200,
-        durationMs: 4,
-        platform: 'android',
-        ip: '10.0.0.7',
-      },
-    });
+    expect(exists).toBe(true);
+  });
 
-    const found = await prisma.actionLog.findUniqueOrThrow({
-      where: { id: created.id },
-    });
-
-    expect(found).toMatchObject({
-      requestId: 'e2e-db-1',
-      statusCode: 200,
-      ip: '10.0.0.7',
-    });
-    expect(found.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-7/);
-    expect(found.createdAt).toBeInstanceOf(Date);
-    expect(await prisma.actionLog.count()).toBe(1);
+  it('resets cleanly when there is nothing to truncate', async () => {
+    await expect(resetDatabase(process.env.DATABASE_URL!)).resolves.toEqual([]);
   });
 });
