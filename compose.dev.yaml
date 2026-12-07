@@ -1,0 +1,10 @@
+services:
+  api:
+    build:
+      target: dev
+    environment:
+      NODE_ENV: development
+    volumes:
+      - ./backend:/app
+      # Keep the container's Linux node_modules; renew with `up --build -V` after deps change
+      - /app/node_modules

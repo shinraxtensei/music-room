@@ -1,0 +1,27 @@
+node_modules
+dist
+coverage
+.env*
+*.tsbuildinfo
+npm-debug.log*
+.vitest
+Dockerfile
+.dockerignore
+
+# Local tooling
+**/.claude
+**/.agents
+**/AGENTS.md
+**/CLAUDE.md
+**/GEMINI.md
+**/.cursor
+**/.cursorrules
+**/.windsurf
+**/.windsurfrules
+**/.gemini
+**/.codex
+**/.continue
+**/.clinerules
+**/.aider*
+**/.github/copilot-instructions.md
+**/llms.txt

@@ -8,10 +8,9 @@ trim_trailing_whitespace = true
 indent_style = space
 indent_size = 2
 
-# Two trailing spaces are a hard line break in Markdown.
+# Trailing double space is a line break
 [*.md]
 trim_trailing_whitespace = false
 
-# make requires tabs for recipe lines.
 [Makefile]
 indent_style = tab
