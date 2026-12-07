@@ -6,7 +6,7 @@ PROJECT := music-room
 
 s ?= api
 
-.PHONY: all clean fclean re dev down logs ps test migrate migration seed env help check
+.PHONY: all clean fclean re dev down logs logs-requests ps test migrate migration seed env help check
 
 all: check ## Build and start the defense setup, wait until healthy
 	@echo "Building and starting $(PROJECT)..."
@@ -44,6 +44,9 @@ down: ## Stop whichever setup is running
 logs: ## Follow api logs (another service: make logs s=postgres)
 	@$(COMPOSE_DEV) logs -f $(s)
 
+logs-requests: ## Follow the api's request log lines only
+	@$(COMPOSE_DEV) logs -f --no-log-prefix api | grep --line-buffered -E '"context":"Request"|\[Request\]'
+
 ps: ## List the project's containers
 	@$(COMPOSE_DEV) ps -a
 
@@ -70,7 +73,7 @@ env: ## Create .env from .env.example if it does not exist
 help: ## List the targets
 	@echo "Usage: make [target]"
 	@echo ""
-	@awk 'BEGIN { FS = ":.*## " } /^[a-z]+:.*## / { printf "  %-10s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+	@awk 'BEGIN { FS = ":.*## " } /^[a-z-]+:.*## / { printf "  %-14s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
 check:
 	@command -v docker >/dev/null 2>&1 || { echo "Docker is not installed."; exit 1; }
