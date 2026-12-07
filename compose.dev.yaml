@@ -1,5 +1,7 @@
 services:
   api:
+    # Separate tag so the dev and prod builds never overwrite each other
+    image: music-room-api:dev
     build:
       target: dev
     environment:
