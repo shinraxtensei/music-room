@@ -1,0 +1,61 @@
+# ---------------------------------------------------------------------------
+# Secrets: env files hold credentials and must never be committed.
+# Only the dummy template is tracked.
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+
+# ---------------------------------------------------------------------------
+# Node / NestJS
+# ---------------------------------------------------------------------------
+node_modules/
+dist/
+coverage/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.eslintcache
+*.tsbuildinfo
+
+# ---------------------------------------------------------------------------
+# Flutter / Dart
+# ---------------------------------------------------------------------------
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+
+# Android
+.gradle/
+local.properties
+*.keystore
+*.jks
+key.properties
+
+# iOS (patterns with a "/" in them need "**/" to match below the root)
+Pods/
+.symlinks/
+xcuserdata/
+**/Flutter/Generated.xcconfig
+**/Flutter/flutter_export_environment.sh
+
+# ---------------------------------------------------------------------------
+# IDE / OS
+# ---------------------------------------------------------------------------
+.idea/
+*.iml
+# Ignore .vscode contents but keep the shared settings.
+# (Must be ".vscode/*", not ".vscode/": git can't re-include files inside an ignored dir.)
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.DS_Store
+Thumbs.db
+
+# ---------------------------------------------------------------------------
+# Load tests: raw output, regenerated on every run
+# ---------------------------------------------------------------------------
+load-tests/results/
