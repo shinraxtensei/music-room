@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { AppConfig } from './config/app-config.service.js';
 import { AllExceptionsFilter } from './http/all-exceptions.filter.js';
 import { requestId } from './http/request-id.middleware.js';
+import { requestLogger } from './http/request-logger.middleware.js';
 import { setupSwagger } from './http/swagger.js';
 import { createValidationPipe } from './http/validation.js';
 
@@ -12,6 +13,7 @@ export function setupApp(app: INestApplication): void {
   const config = app.get(AppConfig);
 
   app.use(requestId);
+  app.use(requestLogger());
   app.use(
     helmet({
       // Served over plain HTTP; upgrading would break the docs assets when opened by IP

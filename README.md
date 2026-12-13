@@ -55,6 +55,7 @@ Ports come from `API_PORT` and `MAILPIT_UI_PORT` in `.env`. Postgres and Redis p
 | Stop | `docker compose down` |
 | Reset everything | `docker compose down -v` |
 | Logs | `docker compose logs -f api` |
+| Request logs only | `docker compose logs -f api \| grep --line-buffered -E '"context":"Request"\|\[Request\]'` |
 | Unit tests | `docker compose -f compose.yaml -f compose.dev.yaml run --rm --build api npm test` |
 | e2e tests | `docker compose -f compose.yaml -f compose.dev.yaml run --rm --build api npm run test:e2e` |
 | New migration | `docker compose -f compose.yaml -f compose.dev.yaml run --rm api npm run db:migrate:dev -- --name <name>` |
