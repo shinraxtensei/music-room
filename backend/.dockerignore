@@ -1,0 +1,10 @@
+node_modules
+dist
+src/generated
+coverage
+.env*
+*.tsbuildinfo
+npm-debug.log*
+.vitest
+Dockerfile
+.dockerignore
