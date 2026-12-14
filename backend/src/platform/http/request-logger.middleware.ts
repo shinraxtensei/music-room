@@ -4,11 +4,11 @@ import { clientInfoFrom } from './client-info.js';
 
 const SKIPPED = /^\/api\/(v1\/health|docs)(\/|$)/;
 
-export function shouldSkip(path: string): boolean {
+function shouldSkip(path: string): boolean {
   return SKIPPED.test(path);
 }
 
-export function levelFor(statusCode: number): 'log' | 'warn' | 'error' {
+function levelFor(statusCode: number): 'log' | 'warn' | 'error' {
   if (statusCode >= 500) return 'error';
   if (statusCode >= 400) return 'warn';
   return 'log';
