@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./node_modules/.cache/openapi-export",
+    "declaration": false,
+    "sourceMap": false
+  },
+  "include": ["scripts/openapi-export.ts"]
+}
