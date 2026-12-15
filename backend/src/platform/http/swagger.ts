@@ -1,10 +1,14 @@
 import type { INestApplication } from '@nestjs/common';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import {
+  DocumentBuilder,
+  type OpenAPIObject,
+  SwaggerModule,
+} from '@nestjs/swagger';
 import { errorResponseSchema } from './error-response.js';
 
 export const DOCS_PATH = 'api/docs';
 
-export function setupSwagger(app: INestApplication): void {
+export function createOpenApiDocument(app: INestApplication): OpenAPIObject {
   const config = new DocumentBuilder()
     .setTitle('Music Room API')
     .setDescription('REST API for the Music Room mobile app.')
@@ -22,12 +26,16 @@ export function setupSwagger(app: INestApplication): void {
     })
     .build();
 
-  SwaggerModule.setup(DOCS_PATH, app, () =>
-    SwaggerModule.createDocument(app, config, {
-      // Readable method names in the Flutter client, e.g. healthCheck
-      operationIdFactory: (controller, method) =>
-        controller.replace(/Controller$/, '').replace(/^./, (c) => c.toLowerCase()) +
-        method.replace(/^./, (c) => c.toUpperCase()),
-    }),
-  );
+  return SwaggerModule.createDocument(app, config, {
+    // Readable method names in the Flutter client, e.g. healthCheck
+    operationIdFactory: (controller, method) =>
+      controller
+        .replace(/Controller$/, '')
+        .replace(/^./, (c) => c.toLowerCase()) +
+      method.replace(/^./, (c) => c.toUpperCase()),
+  });
+}
+
+export function setupSwagger(app: INestApplication): void {
+  SwaggerModule.setup(DOCS_PATH, app, () => createOpenApiDocument(app));
 }

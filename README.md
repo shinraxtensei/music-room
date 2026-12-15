@@ -23,7 +23,7 @@ music-room/
 Prerequisites:
 
 - Docker Engine 24+ or Docker Desktop 4.25+, with Compose v2.20 or newer (`docker compose version`)
-- Flutter, for the mobile app (MUS-7)
+- Flutter stable, Android SDK and an emulator or phone, only to build the mobile app yourself
 
 Node, npm and Prisma are not needed on the host: everything runs in containers.
 
@@ -46,6 +46,20 @@ When it returns:
 
 Ports come from `API_PORT` and `MAILPIT_UI_PORT` in `.env`. Postgres and Redis publish no port and sit on an internal Docker network: only the API can reach them.
 
+### Mobile app
+
+1. Download the debug APK: on GitHub, open Actions, then the latest successful CI run on `main` with a `mobile` job, and download the `music-room-debug-apk` artifact (a zip with `app-debug.apk`).
+2. Install it on a running emulator or a phone with USB debugging on:
+   ```sh
+   unzip music-room-debug-apk.zip
+   adb install -r app-debug.apk
+   ```
+3. Open Music Room, tap the gear icon, set the back-end URL and press Test connection:
+   - Android emulator: `http://10.0.2.2:3000` (the default)
+   - Real phone on the same network: `http://<computer LAN IP>:3000`, e.g. `http://192.168.1.10:3000` (`ipconfig getifaddr en0` on macOS)
+
+To build it locally instead, generate the API client and run `flutter build apk --debug` (commands below); the APK lands in `mobile/build/app/outputs/flutter-apk/app-debug.apk`.
+
 ## Commands
 
 | Task | Command |
@@ -59,6 +73,10 @@ Ports come from `API_PORT` and `MAILPIT_UI_PORT` in `.env`. Postgres and Redis p
 | Unit tests | `docker compose -f compose.yaml -f compose.dev.yaml run --rm --build api npm test` |
 | e2e tests | `docker compose -f compose.yaml -f compose.dev.yaml run --rm --build api npm run test:e2e` |
 | New migration | `docker compose -f compose.yaml -f compose.dev.yaml run --rm api npm run db:migrate:dev -- --name <name>` |
+| Export the OpenAPI spec | `docker compose -f compose.yaml -f compose.dev.yaml run --rm api npm run openapi:export` |
+| Generate the Dart API client | `rm -rf mobile/packages/api_client && docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/local" openapitools/openapi-generator-cli:v7.28.0 generate -i /local/backend/openapi.json -g dart-dio -o /local/mobile/packages/api_client --additional-properties=pubName=api_client --global-property=apiTests=false,modelTests=false,apiDocs=false,modelDocs=false && (cd mobile/packages/api_client && dart pub get && dart run build_runner build)` |
+| Mobile checks | `cd mobile && flutter pub get && flutter analyze && flutter test` |
+| Debug APK | `cd mobile && flutter build apk --debug` |
 
 ## Conventions
 
